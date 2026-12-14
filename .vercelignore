@@ -1,0 +1,16 @@
+# The Express preset routes /api through src/app.ts. Exclude the extra file-based function.
+/api/
+
+.env
+.env.*
+DEMO_CREDENTIALS.local.md
+*.zip
+Backend_Review.txt
+node_modules/
+dist/
+.git/
+.vercel/
+.vscode/
+docs/
+postman/
+test/

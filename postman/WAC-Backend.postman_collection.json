@@ -1,0 +1,4020 @@
+{
+  "info": {
+    "name": "WAC Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Set baseUrl, paste the credentials for the required role into local variables, and send Auth Login. Use GET lists to locate IDs. Create requests save record IDs and link keys for subsequent actions. Change referenceSuffix for a new financial operation and keep it for an exact retry. Sign in with a coordinator account to create projects and activities, and a manager account to review them."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);",
+          "for (const [key, offset] of [['today', 0], ['registrationEnd', 5], ['activityDate', 10], ['projectEnd', 60]]) {",
+          "  if (!pm.collectionVariables.get(key)) pm.variables.set(key, day(offset));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "admin@demo.wac.test",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accountId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "centerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "registrationPointId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "beneficiaryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "projectId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "activityId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "donorId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fundingId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "resourceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "receiptId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "financialRequestId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "expenseId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "enrollmentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "exceptionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "deliveryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "employmentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auditEventId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "publicLinkKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "referenceSuffix",
+      "value": "SAMPLE-001",
+      "type": "string"
+    },
+    {
+      "key": "today",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "registrationEnd",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "activityDate",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "projectEnd",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — public",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST /auth/login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const { token, account } = pm.response.json().data;",
+                  "  pm.collectionVariables.set('token', token);",
+                  "  pm.collectionVariables.set('accountId', account._id);",
+                  "  for (const key of ['centerId', 'beneficiaryId', 'donorId']) if (account[key]) pm.collectionVariables.set(key, account[key]);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — public",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.unset('token');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — signed-in",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /auth/logout-all",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.unset('token');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — signed-in",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout-all"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /auth/me",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — signed-in",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /auth/change-password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.collectionVariables.unset('token');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "description": "Access policy — signed-in",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "change-password"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "GET /accounts",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator, manager",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "isActive",
+                  "value": "{{isActive}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "role",
+                  "value": "{{role}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /accounts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('accountId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — administrator, manager",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"مثال موظفة\",\n  \"email\": \"accountant.sample@example.test\",\n  \"password\": \"{{newPassword}}\",\n  \"role\": \"accountant\",\n  \"centerId\": \"{{centerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /accounts/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator, manager",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{accountId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{accountId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /accounts/:id",
+          "request": {
+            "method": "PATCH",
+            "description": "Access policy — administrator, manager",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Updated staff name\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{accountId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{accountId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /accounts/:id/replace",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — administrator, manager",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Replacement center lead\",\n  \"email\": \"replacement.sample@example.test\",\n  \"password\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/accounts/{{accountId}}/replace",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "{{accountId}}",
+                "replace"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Centers",
+      "item": [
+        {
+          "name": "GET /centers",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator, manager, coordinator, registration_officer, accountant",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/centers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "centers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "isActive",
+                  "value": "{{isActive}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /centers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('centerId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — administrator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Center\",\n  \"code\": \"SAMPLE\",\n  \"serviceArea\": \"Central Gaza\",\n  \"address\": \"Sample address\",\n  \"phone\": \"0598000311\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/centers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "centers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /centers/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator, manager, coordinator, registration_officer, accountant",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/centers/{{centerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "centers",
+                "{{centerId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /centers/:id",
+          "request": {
+            "method": "PATCH",
+            "description": "Access policy — administrator, manager",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceArea\": \"Updated service area\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/centers/{{centerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "centers",
+                "{{centerId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Registration-points",
+      "item": [
+        {
+          "name": "GET /registration-points",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator, manager, registration_officer",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/registration-points",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registration-points"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "isActive",
+                  "value": "{{isActive}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /registration-points",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('registrationPointId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — administrator, manager",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"centerId\": \"{{centerId}}\",\n  \"name\": \"Outreach Desk\",\n  \"location\": \"Community Hall\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/registration-points",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registration-points"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /registration-points/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator, manager, registration_officer",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/registration-points/{{registrationPointId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registration-points",
+                "{{registrationPointId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /registration-points/:id",
+          "request": {
+            "method": "PATCH",
+            "description": "Access policy — administrator, manager",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"New outreach location\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/registration-points/{{registrationPointId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registration-points",
+                "{{registrationPointId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Beneficiaries",
+      "item": [
+        {
+          "name": "POST /beneficiaries/identity-lookup",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — registration_officer",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nationalId\": \"990001234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiaries/identity-lookup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "beneficiaries",
+                "identity-lookup"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /beneficiaries",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — manager, coordinator, registration_officer",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiaries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "beneficiaries"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "isActive",
+                  "value": "{{isActive}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "nationalId",
+                  "value": "{{nationalId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "beneficiaryCode",
+                  "value": "{{beneficiaryCode}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "fullName",
+                  "value": "{{fullName}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "phone",
+                  "value": "{{phone}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /beneficiaries",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('beneficiaryId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — registration_officer",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nationalId\": \"990001234\",\n  \"fullName\": \"مريم أحمد عوض\",\n  \"phone\": \"0598000312\",\n  \"ageAtRegistration\": 35,\n  \"maritalStatus\": \"متزوجة\",\n  \"educationLevel\": \"دبلوم\",\n  \"governorateBeforeDisplacement\": \"غزة\",\n  \"areaBeforeDisplacement\": \"الرمال\",\n  \"governorateAfterDisplacement\": \"غزة\",\n  \"areaAfterDisplacement\": \"المدينة\",\n  \"registrationPointId\": \"{{registrationPointId}}\",\n  \"categoryIds\": [\n    \"{{categoryId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiaries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "beneficiaries"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /beneficiaries/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — manager, coordinator, registration_officer, beneficiary",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiaries/{{beneficiaryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "beneficiaries",
+                "{{beneficiaryId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /beneficiaries/:id",
+          "request": {
+            "method": "PATCH",
+            "description": "Access policy — registration_officer, manager",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"0598000313\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiaries/{{beneficiaryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "beneficiaries",
+                "{{beneficiaryId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /beneficiaries/:id/account",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — registration_officer",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"beneficiary.sample@example.test\",\n  \"password\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiaries/{{beneficiaryId}}/account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "beneficiaries",
+                "{{beneficiaryId}}",
+                "account"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /beneficiaries/:id/eligibility",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — coordinator, registration_officer, beneficiary",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiaries/{{beneficiaryId}}/eligibility?activityId={{activityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "beneficiaries",
+                "{{beneficiaryId}}",
+                "eligibility"
+              ],
+              "query": [
+                {
+                  "key": "activityId",
+                  "value": "{{activityId}}",
+                  "disabled": false,
+                  "description": "Required parameter"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "GET /categories",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator, coordinator, registration_officer, beneficiary",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "isActive",
+                  "value": "{{isActive}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('categoryId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — administrator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SAMPLE_CATEGORY\",\n  \"nameEn\": \"Sample category\",\n  \"nameAr\": \"فئة تجريبية\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /categories/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator, coordinator, registration_officer, beneficiary",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{categoryId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /categories/:id",
+          "request": {
+            "method": "PATCH",
+            "description": "Access policy — administrator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nameEn\": \"Updated sample category\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{categoryId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "GET /projects",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — manager, coordinator, accountant, donor",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "status",
+                  "value": "{{status}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /projects",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('projectId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Family Assistance\",\n  \"description\": \"Support displaced families.\",\n  \"targetCategoryIds\": [\n    \"{{categoryId}}\"\n  ],\n  \"targetBeneficiaryCount\": 20,\n  \"proposedBudget\": \"5000.00\",\n  \"currency\": \"USD\",\n  \"startDate\": \"{{today}}\",\n  \"endDate\": \"{{projectEnd}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/projects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /projects/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — manager, coordinator, accountant, donor",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/{{projectId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{projectId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /projects/:id",
+          "request": {
+            "method": "PATCH",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated project proposal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/{{projectId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{projectId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /projects/:id/submit",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/{{projectId}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{projectId}}",
+                "submit"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /projects/:id/approve",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — manager",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/{{projectId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{projectId}}",
+                "approve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /projects/:id/activate",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/{{projectId}}/activate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{projectId}}",
+                "activate"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /projects/:id/complete",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/{{projectId}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{projectId}}",
+                "complete"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /projects/:id/cancel",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — manager",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/{{projectId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{projectId}}",
+                "cancel"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /projects/:id/reject",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — manager",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Details require revision.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/{{projectId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{projectId}}",
+                "reject"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /projects/:id/forward",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('fundingId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"donorId\": \"{{donorId}}\",\n  \"resourceId\": \"{{resourceId}}\",\n  \"pledgedQuantity\": \"1000.00\",\n  \"notes\": \"Proposed support for cash assistance\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/{{projectId}}/forward",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{projectId}}",
+                "forward"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /projects/:id/balances",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — coordinator, accountant",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects/{{projectId}}/balances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "projects",
+                "{{projectId}}",
+                "balances"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "resourceId",
+                  "value": "{{resourceId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Activities",
+      "item": [
+        {
+          "name": "GET /activities/registration/:key",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — public",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/activities/registration/{{publicLinkKey}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activities",
+                "registration",
+                "{{publicLinkKey}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /activities/registration/:key/enroll",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('enrollmentId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — beneficiary",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/activities/registration/{{publicLinkKey}}/enroll",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activities",
+                "registration",
+                "{{publicLinkKey}}",
+                "enroll"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /activities",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — coordinator, registration_officer, beneficiary",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/activities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activities"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "projectId",
+                  "value": "{{projectId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "activityType",
+                  "value": "{{activityType}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "status",
+                  "value": "{{status}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /activities",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('activityId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"title\": \"Displacement Cash Support\",\n  \"description\": \"One distribution round.\",\n  \"activityType\": \"cash_assistance\",\n  \"resourceId\": \"{{resourceId}}\",\n  \"plannedQuantity\": \"600.00\",\n  \"quantityPerBeneficiary\": \"30.00\",\n  \"maximumBeneficiaries\": 20,\n  \"allocatedBudget\": \"200.00\",\n  \"registrationStartDate\": \"{{today}}\",\n  \"registrationEndDate\": \"{{registrationEnd}}\",\n  \"activityDate\": \"{{activityDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/activities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activities"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /activities/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — manager, coordinator, registration_officer, beneficiary",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/activities/{{activityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activities",
+                "{{activityId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /activities/:id",
+          "request": {
+            "method": "PATCH",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maximumBeneficiaries\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/activities/{{activityId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activities",
+                "{{activityId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /activities/:id/registration",
+          "request": {
+            "method": "PATCH",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollmentOpen\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/activities/{{activityId}}/registration",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activities",
+                "{{activityId}}",
+                "registration"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /activities/:id/schedule",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/activities/{{activityId}}/schedule",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activities",
+                "{{activityId}}",
+                "schedule"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /activities/:id/activate",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/activities/{{activityId}}/activate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activities",
+                "{{activityId}}",
+                "activate"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /activities/:id/complete",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/activities/{{activityId}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activities",
+                "{{activityId}}",
+                "complete"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /activities/:id/cancel",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/activities/{{activityId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activities",
+                "{{activityId}}",
+                "cancel"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Donors",
+      "item": [
+        {
+          "name": "GET /donors",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator, coordinator, donor",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/donors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "donors"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "isActive",
+                  "value": "{{isActive}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /donors",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('donorId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — administrator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"organizationName\": \"Community Support Trust\",\n  \"contactPerson\": \"Sample Contact\",\n  \"email\": \"contact.sample@example.test\",\n  \"phone\": \"0598000314\",\n  \"address\": \"Fictional liaison office\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/donors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "donors"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /donors/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator, coordinator, donor",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/donors/{{donorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "donors",
+                "{{donorId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /donors/:id",
+          "request": {
+            "method": "PATCH",
+            "description": "Access policy — administrator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactPerson\": \"Updated Contact\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/donors/{{donorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "donors",
+                "{{donorId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Funding",
+      "item": [
+        {
+          "name": "GET /funding",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — coordinator, accountant, donor",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/funding",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "funding"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "projectId",
+                  "value": "{{projectId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "donorId",
+                  "value": "{{donorId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "resourceId",
+                  "value": "{{resourceId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "decision",
+                  "value": "{{decision}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /funding/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — coordinator, accountant, donor",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/funding/{{fundingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "funding",
+                "{{fundingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /funding/:id/decision",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — donor",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\",\n  \"notes\": \"Pledge confirmation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/funding/{{fundingId}}/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "funding",
+                "{{fundingId}}",
+                "decision"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resources",
+      "item": [
+        {
+          "name": "GET /resources",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator, coordinator, accountant",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "isActive",
+                  "value": "{{isActive}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "type",
+                  "value": "{{type}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /resources",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('resourceId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — administrator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Winter Kit\",\n  \"type\": \"in_kind\",\n  \"unit\": \"kit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/resources",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /resources/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator, coordinator, accountant",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{resourceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{resourceId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /resources/:id",
+          "request": {
+            "method": "PATCH",
+            "description": "Access policy — administrator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Winter Kit (standard)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{resourceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{resourceId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Receipts",
+      "item": [
+        {
+          "name": "GET /receipts",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — accountant, donor",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "receipts"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "fundingId",
+                  "value": "{{fundingId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "projectId",
+                  "value": "{{projectId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /receipts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('receiptId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — accountant",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fundingId\": \"{{fundingId}}\",\n  \"quantity\": \"250.00\",\n  \"referenceNumber\": \"R-{{referenceSuffix}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "receipts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /receipts/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — accountant, donor",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/receipts/{{receiptId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "receipts",
+                "{{receiptId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Financial-requests",
+      "item": [
+        {
+          "name": "GET /financial-requests",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — manager, coordinator, accountant",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/financial-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "financial-requests"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "activityId",
+                  "value": "{{activityId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "status",
+                  "value": "{{status}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /financial-requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('financialRequestId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activityId\": \"{{activityId}}\",\n  \"amount\": \"100.00\",\n  \"currency\": \"USD\",\n  \"purpose\": \"Venue and accessibility\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/financial-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "financial-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /financial-requests/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — manager, coordinator, accountant",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/financial-requests/{{financialRequestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "financial-requests",
+                "{{financialRequestId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /financial-requests/:id/approve",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — manager",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/financial-requests/{{financialRequestId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "financial-requests",
+                "{{financialRequestId}}",
+                "approve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /financial-requests/:id/reject",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — manager",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Details require revision.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/financial-requests/{{financialRequestId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "financial-requests",
+                "{{financialRequestId}}",
+                "reject"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Expenses",
+      "item": [
+        {
+          "name": "GET /expenses",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — accountant",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expenses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expenses"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "projectId",
+                  "value": "{{projectId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "currency",
+                  "value": "{{currency}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /expenses",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('expenseId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — accountant",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"amount\": \"50.00\",\n  \"currency\": \"USD\",\n  \"purpose\": \"Venue receipt\",\n  \"referenceNumber\": \"E-{{referenceSuffix}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/expenses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expenses"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /expenses/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — accountant",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/expenses/{{expenseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expenses",
+                "{{expenseId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enrollments",
+      "item": [
+        {
+          "name": "GET /enrollments",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — manager, coordinator, registration_officer, beneficiary",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "activityId",
+                  "value": "{{activityId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "beneficiaryId",
+                  "value": "{{beneficiaryId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "status",
+                  "value": "{{status}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "channel",
+                  "value": "{{channel}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /enrollments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('enrollmentId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator, registration_officer",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activityId\": \"{{activityId}}\",\n  \"beneficiaryId\": \"{{beneficiaryId}}\",\n  \"channel\": \"staff_nomination\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /enrollments/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — manager, coordinator, registration_officer, beneficiary",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{enrollmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments",
+                "{{enrollmentId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /enrollments/:id/approve",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{enrollmentId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments",
+                "{{enrollmentId}}",
+                "approve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /enrollments/:id/reject",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Details require revision.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{enrollmentId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments",
+                "{{enrollmentId}}",
+                "reject"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /enrollments/:id/cancel",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator, beneficiary",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/enrollments/{{enrollmentId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "enrollments",
+                "{{enrollmentId}}",
+                "cancel"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exceptions",
+      "item": [
+        {
+          "name": "GET /exceptions",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — manager, coordinator",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/exceptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "exceptions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "enrollmentId",
+                  "value": "{{enrollmentId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "decision",
+                  "value": "{{decision}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /exceptions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('exceptionId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollmentId\": \"{{enrollmentId}}\",\n  \"reason\": \"Documented urgent displacement and loss of urgent household supplies\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/exceptions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "exceptions"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /exceptions/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — manager, coordinator",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/exceptions/{{exceptionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "exceptions",
+                "{{exceptionId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /exceptions/:id/decision",
+          "request": {
+            "method": "POST",
+            "description": "Access policy — manager",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\",\n  \"decisionNotes\": \"Supporting records verified\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/exceptions/{{exceptionId}}/decision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "exceptions",
+                "{{exceptionId}}",
+                "decision"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deliveries",
+      "item": [
+        {
+          "name": "GET /deliveries",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — coordinator, beneficiary",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/deliveries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "deliveries"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "projectId",
+                  "value": "{{projectId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "activityId",
+                  "value": "{{activityId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "beneficiaryId",
+                  "value": "{{beneficiaryId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /deliveries",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('deliveryId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollmentId\": \"{{enrollmentId}}\",\n  \"quantity\": \"30.00\",\n  \"referenceNumber\": \"D-{{referenceSuffix}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/deliveries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "deliveries"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /deliveries/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — coordinator, beneficiary",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/deliveries/{{deliveryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "deliveries",
+                "{{deliveryId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employment",
+      "item": [
+        {
+          "name": "GET /employment",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — coordinator, beneficiary",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/employment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employment"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "beneficiaryId",
+                  "value": "{{beneficiaryId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "status",
+                  "value": "{{status}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /employment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().data;",
+                  "  const record = data.enrollment || data;",
+                  "  if (record._id) pm.collectionVariables.set('employmentId', record._id);",
+                  "  if (record.publicLinkKey) pm.collectionVariables.set('publicLinkKey', record.publicLinkKey);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollmentId\": \"{{enrollmentId}}\",\n  \"position\": \"Center records assistant\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/employment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employment"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /employment/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — coordinator, beneficiary",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/employment/{{employmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employment",
+                "{{employmentId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /employment/:id",
+          "request": {
+            "method": "PATCH",
+            "description": "Access policy — coordinator",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"employed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/employment/{{employmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employment",
+                "{{employmentId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "GET /reports/dashboard",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator, manager, coordinator",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "view",
+                  "value": "{{view}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /reports/financial",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator, manager, accountant",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/financial",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "financial"
+              ],
+              "query": [
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit-events",
+      "item": [
+        {
+          "name": "GET /audit-events",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/audit-events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "audit-events"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "limit",
+                  "value": "25",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "search",
+                  "value": "{{search}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "centerId",
+                  "value": "{{centerId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "entityType",
+                  "value": "{{entityType}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                },
+                {
+                  "key": "entityId",
+                  "value": "{{entityId}}",
+                  "disabled": true,
+                  "description": "Optional filter"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /audit-events/:id",
+          "request": {
+            "method": "GET",
+            "description": "Access policy — administrator",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/audit-events/{{auditEventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "audit-events",
+                "{{auditEventId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
